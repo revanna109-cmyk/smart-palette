@@ -1,0 +1,76 @@
+{
+  "manifest_version": 3,
+  "name": "Smart Palette \u2014 Command Palette by Revanna",
+  "short_name": "Smart Palette",
+  "description": "Built by Revanna \u2014 100% local-first acrylic glass Command Palette with Auto Screen-Share Safe Mode, Office /Commands, Workspaces, SEO Audit, and Instant Search.",
+  "version": "1.0.0",
+  "permissions": [
+    "tabs",
+    "bookmarks",
+    "history",
+    "storage",
+    "tabGroups",
+    "sessions",
+    "downloads",
+    "scripting",
+    "favicon",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Smart Palette \u2014 Built by Revanna",
+    "default_icon": {
+      "16": "/images/logo-16.png",
+      "32": "/images/logo-32.png",
+      "48": "/images/logo-48.png",
+      "128": "/images/logo-128.png"
+    }
+  },
+  "options_ui": {
+    "page": "/popup/bookmarkManager.html#options",
+    "open_in_tab": true
+  },
+  "commands": {
+    "toggle-command-palette": {
+      "suggested_key": {
+        "default": "Ctrl+Comma",
+        "mac": "MacCtrl+Comma"
+      },
+      "description": "Toggle Command Palette overlay"
+    }
+  },
+  "icons": {
+    "16": "/images/logo-16.png",
+    "32": "/images/logo-32.png",
+    "48": "/images/logo-48.png",
+    "128": "/images/logo-128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{bd5cec91-8853-40d9-aa80-8388a4544bd3}",
+      "strict_min_version": "126.0"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "_favicon/*",
+        "popup/palette.html",
+        "popup/css/palette.css",
+        "popup/js/palette.js",
+        "images/*"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "author": "Revanna"
+}

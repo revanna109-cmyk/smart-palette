@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Palette — Built by Revanna</title>
+  <script src="./js/theme-boot.js"></script>
+  <link rel="stylesheet" href="./css/palette.css" />
+  <link rel="icon" type="image/png" href="../images/logo-32.png" />
+</head>
+<body>
+  <section class="cmd-palette" id="cmdPalette" role="dialog" aria-modal="true" aria-label="Smart Palette">
+    <!-- Context Banner (Incognito Isolation / Restricted Page Fallback) -->
+    <div class="scenario-banner" id="scenarioBanner">
+      <span id="scenarioBannerText"></span>
+      <span class="scenario-banner-tag" id="scenarioBannerTag"></span>
+    </div>
+
+    <!-- Inline Workspace Save Bar (replaces ugly browser prompt) -->
+    <div class="workspace-save-bar" id="workspaceSaveBar">
+      <span class="ws-save-label">Save current window tabs as Workspace:</span>
+      <input id="workspaceNameInput" class="ws-save-input" type="text" placeholder="e.g. Client A, Q1 Launch, Research..." autocomplete="off" />
+      <button class="ws-save-btn primary" id="workspaceSaveConfirm" type="button">Save</button>
+      <button class="ws-save-btn" id="workspaceSaveCancel" type="button">Cancel</button>
+    </div>
+
+    <!-- Inline Custom Shortcut / Snippet Bar -->
+    <div class="workspace-save-bar" id="shortcutSaveBar" style="flex-wrap:wrap;">
+      <input id="shortcutTriggerInput" class="ws-save-input" type="text" placeholder="Keywords (e.g. client gsc, site analytics)" autocomplete="off" style="flex:1 1 160px;" />
+      <input id="shortcutTitleInput" class="ws-save-input" type="text" placeholder="Label (optional)" autocomplete="off" style="flex:1 1 130px;" />
+      <input id="shortcutValueInput" class="ws-save-input" type="text" placeholder="https://... URL or text snippet" autocomplete="off" style="flex:2 1 240px;" />
+      <button class="ws-save-btn primary" id="shortcutSaveConfirm" type="button">Save</button>
+      <button class="ws-save-btn" id="shortcutSaveCancel" type="button">Cancel</button>
+    </div>
+
+    <!-- Smart Palette Command Bar Header -->
+    <header class="palette-header">
+      <div class="header-icon smart-palette-mark" id="headerIcon" aria-hidden="true" title="Smart Palette — Built by Revanna">
+        <svg width="21" height="21" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Upper architectural ribbon (adapts white in dark mode, obsidian in light mode — zero black box) -->
+          <path d="M48 20.5L32 10L13 21.5C11.4 22.5 11.4 24.8 13 25.8L37 40.2L44 35.9L21.8 22.6L32 16.4L41.8 22.8L48 20.5Z" fill="var(--brand-mark-top)"/>
+          <path d="M12.2 23.6V30.4C12.2 31.6 12.8 32.7 13.8 33.3L33.5 45.2L37.8 42.6L14.8 28.8C13.2 27.8 12.2 25.8 12.2 23.6Z" fill="var(--brand-mark-top-shade)"/>
+          <!-- Lower interlocking cobalt ribbon -->
+          <path d="M16 43.5L32 54L51 42.5C52.6 41.5 52.6 39.2 51 38.2L27 23.8L20 28.1L42.2 41.4L32 47.6L22.2 41.2L16 43.5Z" fill="var(--brand-mark-accent)"/>
+          <path d="M51.8 40.4V33.6C51.8 32.4 51.2 31.3 50.2 30.7L30.5 18.8L26.2 21.4L49.2 35.2C50.8 36.2 51.8 38.2 51.8 40.4Z" fill="var(--brand-mark-accent-shade)"/>
+        </svg>
+      </div>
+
+      <button class="scope-chip" id="activeScopeChip" type="button" title="Click or press Backspace to clear scope">
+        <span id="activeScopeLabel">Tabs</span>
+        <span class="chip-x">&times;</span>
+      </button>
+
+      <input
+        id="paletteInput"
+        class="palette-input"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        autofocus
+        placeholder="Start typing..."
+        aria-label="Command Palette Search"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="resultsList"
+      />
+
+      <div class="header-controls">
+        <button class="icon-btn clear-btn" id="clearInputBtn" type="button" title="Clear query" aria-label="Clear query">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+
+        <button class="icon-btn active" id="searchModeBtn" type="button" title="Search Mode: Phrase (all words, any order) / Precise (exact phrase). Press Ctrl+F to toggle">
+          <span id="searchModeLabel">Phrase</span>
+        </button>
+
+        <button class="icon-btn" id="themeToggleBtn" type="button" title="Theme: Auto (follows device). Click to cycle Auto / Dark / Light">
+          <span id="themeIcon" aria-hidden="true"></span>
+          <span id="themeLabel">Auto</span>
+        </button>
+
+        <button class="icon-btn" id="safeModeBtn" type="button" title="Screen-Share Safe Mode: Off. Click or type /safe to toggle" aria-label="Toggle Screen-Share Safe Mode" aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="previewToggleBtn" type="button" title="Toggle Split Preview Pane (Ctrl+P)" aria-label="Toggle Split Preview Pane">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <line x1="15" y1="3" x2="15" y2="21"/>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="closePaletteBtn" type="button" title="Close Command Palette (Esc)" aria-label="Close Command Palette">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="progress-track" id="progressTrack">
+        <div class="progress-bar"></div>
+      </div>
+    </header>
+
+    <!-- Quick Scope Strip -->
+    <div class="scope-strip" id="scopeStrip" role="tablist" aria-label="Search Scopes">
+      <button class="scope-pill-btn active" data-scope="all" type="button">All</button>
+      <button class="scope-pill-btn" data-scope="tabs" type="button">Tabs <span class="scope-prefix-hint">t</span></button>
+      <button class="scope-pill-btn" data-scope="workspaces" type="button">Workspaces <span class="scope-prefix-hint">w</span></button>
+      <button class="scope-pill-btn" data-scope="bookmarks" type="button">Bookmarks <span class="scope-prefix-hint">b</span></button>
+      <button class="scope-pill-btn" data-scope="history" type="button">History <span class="scope-prefix-hint">h</span></button>
+      <button class="scope-pill-btn" data-scope="downloads" type="button">Downloads <span class="scope-prefix-hint">d</span></button>
+      <button class="scope-pill-btn" data-scope="commands" type="button">Commands <span class="scope-prefix-hint">/</span></button>
+      <button class="scope-pill-btn" data-scope="google" type="button">Google <span class="scope-prefix-hint">g</span></button>
+    </div>
+
+    <!-- Main Split Content Area -->
+    <div class="palette-body">
+      <div class="results-pane" id="resultsList" role="listbox" aria-label="Search Results"></div>
+      <aside class="preview-pane" id="previewPane" aria-label="Selected Item Details"></aside>
+    </div>
+
+    <!-- Context-Aware Bottom Action Bar -->
+    <footer class="palette-footer">
+      <div class="footer-left">
+        <span class="footer-dot" id="footerDot"></span>
+        <span id="footerStatus">Loading...</span>
+      </div>
+      <div class="footer-right">
+        <button class="action-trigger" id="primaryActionBtn" type="button">
+          <span id="primaryActionLabel">Switch to Tab</span>
+          <kbd>&crarr;</kbd>
+        </button>
+        <span class="action-divider"></span>
+        <button class="action-trigger" id="secondaryActionBtn" type="button">
+          <span id="secondaryActionLabel">Background Tab</span>
+          <kbd>Ctrl</kbd><kbd>&crarr;</kbd>
+        </button>
+        <span class="action-divider" id="googleQuickDivider" style="display:none;"></span>
+        <button class="action-trigger" id="googleQuickBtn" type="button" style="display:none;" title="Search this query on Google (Shift+Enter)">
+          <span>Google</span>
+          <kbd>&#8679;</kbd><kbd>&crarr;</kbd>
+        </button>
+        <span class="action-divider"></span>
+        <button class="action-trigger" id="moreActionsBtn" type="button" aria-haspopup="menu" aria-expanded="false">
+          <span>Actions</span>
+          <kbd>Ctrl</kbd><kbd>K</kbd>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Smart Palette More Actions Flyout Menu -->
+    <div class="actions-flyout" id="actionsFlyout" role="menu" aria-label="More Actions"></div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  </section>
+
+  <script type="module" src="./js/palette.js"></script>
+</body>
+</html>
